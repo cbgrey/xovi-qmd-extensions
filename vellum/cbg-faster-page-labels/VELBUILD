@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-faster-page-labels
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Auto-hide the page-number label sooner (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !faster-page-labels remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/fasterPageLabels.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/fasterPageLabels.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/fasterPageLabels.qmd
+}
+
+sha512sums="
+9b9494188209ef13554e49dc6b424617c3e90eb4ee9ad81a5d2bef8c6cca82afb07d941ac7099a1fc55b4e7433dff9fc93ed83c70daf05f2c47641226288590c  fasterPageLabels.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

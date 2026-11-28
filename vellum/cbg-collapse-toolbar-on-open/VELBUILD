@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-collapse-toolbar-on-open
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Open documents with the toolbar collapsed (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !collapse-toolbar-on-open remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/collapseToolbarOnOpen.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/collapseToolbarOnOpen.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/collapseToolbarOnOpen.qmd
+}
+
+sha512sums="
+71f7db9226f31a0f7badf385206dcc987a10c4e378b0fbad4cb0da1d33ee9b4324c68aa4b03fb709115fc3479c61b48985247ad23d53fd8dddd97c78451b60ca  collapseToolbarOnOpen.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-hide-title-quick-browse
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Hide the title bar during quick browse (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !hide-title-quick-browse remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/hideTitleQuickBrowse.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/hideTitleQuickBrowse.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/hideTitleQuickBrowse.qmd
+}
+
+sha512sums="
+47dfc6fbb06b375855a95b9cb6962d4fb77ea4bc4c58122516a29f7c5c42eec7681afc8677fa30c143e83cc3dc3135acd5332594e7754989b013d233ecd87028  hideTitleQuickBrowse.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

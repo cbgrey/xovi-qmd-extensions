@@ -1,0 +1,34 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-dictionary-wiki-translator
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Dictionary, Wikipedia and translation for PDFs and EPUBs (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder qt-command-executor !dictionary-wiki-translator remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/dictionaryWikiTranslator.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/dictionaryWikiTranslator.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/dictionaryWikiTranslator.qmd
+}
+
+postdeinstall() {
+	if [ "$VELLUM_PURGE" = "1" ]; then
+		rm -f /home/root/.config/dictionary-wiki-translator.json
+		rm -rf /home/root/dictionary
+	fi
+}
+
+sha512sums="
+8db0f01ab4415059e3bbf2debece3e27cc33dcefb4b76f6ec85c5b227f43ecfc0655f408f1bde167bc09de8262772ecc8753977d54bc0218e6a4f5b282fd9f33  dictionaryWikiTranslator.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

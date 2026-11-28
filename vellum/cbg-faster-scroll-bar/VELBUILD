@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-faster-scroll-bar
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Auto-hide the scrollbar sooner (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !faster-scroll-bar remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/fasterScrollBar.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/fasterScrollBar.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/fasterScrollBar.qmd
+}
+
+sha512sums="
+3eadc819c4efc3b88f39c8e4cefd759f070d81394e70d44d527df676d43f14cca699ddff54c93ddf50f172617ffce57902836d4f8238de7650fc60af317dee45  fasterScrollBar.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

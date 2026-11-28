@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-hide-back-to-page-bar
+pkgver=1.1.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Hide the Back to page N bar (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !hide-hyperlink-back-button !hide-back-to-page-bar remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/hideBackToPageBar.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/hideBackToPageBar.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/hideBackToPageBar.qmd
+}
+
+sha512sums="
+ef7774506438886b5aca21669b805e347e19c642600aed0e1d35b4560e4ad98af517638880070c1cbd4419ac608097e89c6a58b033f6f2db4f73a7f44be22215  hideBackToPageBar.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

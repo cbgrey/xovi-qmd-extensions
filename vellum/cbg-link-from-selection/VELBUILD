@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-link-from-selection
+pkgver=1.2.2
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="On-page links from a lasso selection (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !link-from-selection remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/linkFromSelection.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/linkFromSelection.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/linkFromSelection.qmd
+}
+
+sha512sums="
+eafff91b0e35778b0a1f70fcf83faa6bdd40df10655d338e582ddbda54e83066d0b35e4d360dc25b482b5bae3a4ab02630946acc0d56729dddcdde11a1b90199  linkFromSelection.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"

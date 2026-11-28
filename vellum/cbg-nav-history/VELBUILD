@@ -1,0 +1,27 @@
+maintainer="cbgrey <cbgrey@users.noreply.github.com>"
+pkgname=cbg-nav-history
+pkgver=1.2.0
+pkgrel=0
+upstream_author="alefaraci"
+category="ui"
+pkgdesc="Back and Forward navigation through visited pages (private 3.29 port)"
+url="https://github.com/cbgrey/xovi-qmd-extensions"
+arch="noarch"
+license="GPL-3.0-only"
+depends="qt-resource-rebuilder !nav-history remarkable-os>=3.29 remarkable-os<3.30"
+_commit="4f860d63a88e3c8cc0a699e29ad2076090f494b7"
+source="
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/3.29/navHistory.qmd
+https://raw.githubusercontent.com/cbgrey/xovi-qmd-extensions/$_commit/LICENSE
+"
+options="!check !fhs"
+
+package() {
+	install -Dm644 "$srcdir"/navHistory.qmd \
+		"$pkgdir"/home/root/xovi/exthome/qt-resource-rebuilder/navHistory.qmd
+}
+
+sha512sums="
+b70ceed219cf67f0f84803bbda261dc4f6eaaf94d7b564a86d8085062a7d65cd3c2b5f8f8d7d8a94b956ca3c109f3be9e82a80124629620470ae4d8607f2d0c1  navHistory.qmd
+6dbfcd77cdf7d1b8bede7d6c7b2d61943033da1bdd675a419af2f183798f7ece774fa9ae0b189d92200065704be2ba11fa0966e3f1d6edf9ffbb1b61cf60c73e  LICENSE
+"
