@@ -80,6 +80,15 @@ AFFECT [[11806562588218124596]]
 				property ~&7083178290016&~ dictDeeplKey: ""
 				property ~&7083178290016&~ dictTransDetected: ""
 				property ~&7083178290016&~ dictPicker: ""
+				property var dictVocab: []
+				property bool dictVocabLoaded: false
+				property bool dictVocabSkip: false
+				property string dictVocabStatus: ""
+				Timer {
+					id: dictVocabFlash
+					interval: 2500
+					repeat: false
+				}
 
 			~&214604601930&~ {
 				~&5972374&~: dictWikiTimer
@@ -661,6 +670,137 @@ AFFECT [[11806562588218124596]]
 					~&6504254477&~.dictTab = "translate";
 					dictTranslate();
 				}
+				function dictVocabEnsure() {
+					if (root.dictVocabLoaded) {
+						return;
+					}
+					var a = dictReadJson("/home/root/.config/dictionary-wiki-translator-vocab.json");
+					root.dictVocab = (a && a.length !== undefined) ? a : [];
+					root.dictVocabLoaded = true;
+				}
+				function dictVocabSave(a) {
+					try {
+						var req = new XMLHttpRequest();
+						req.open("PUT", "file:///home/root/.config/dictionary-wiki-translator-vocab.json");
+						req.send(JSON.stringify(a));
+					} catch (e) {
+					}
+				}
+				function dictVocabGloss() {
+					try {
+						for (var i = 0; i < root.dictModel.length; i++) {
+							var m = root.dictModel[i];
+							if (m && m.kind === "sense" && m.g) {
+								var g = "" + m.g;
+								return g.length > 220 ? (g.substring(0, 217) + "...") : g;
+							}
+						}
+					} catch (e) {
+					}
+					return "";
+				}
+				function dictVocabNow() {
+					var d = new Date();
+					function p(n) { return (n < 10 ? "0" : "") + n; }
+					return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+				}
+				function dictVocabLog(w) {
+					root.dictVocabLoaded = false;
+					dictVocabEnsure();
+					var today = new Date().toISOString().substring(0, 10);
+					var key = ("" + w).toLowerCase();
+					var a = root.dictVocab.slice();
+					var hit = null;
+					for (var i = 0; i < a.length; i++) {
+						if (("" + a[i].w).toLowerCase() === key) {
+							hit = a[i];
+							a.splice(i, 1);
+							break;
+						}
+					}
+					var docName = "";
+					try {
+						docName = ~&6504254477&~.~&7712934851008712&~ ? ("" + ~&6504254477&~.~&7712934851008712&~.~&505890565057603928&~) : "";
+					} catch (e) {
+						docName = "";
+					}
+					if (hit) {
+						hit.n = (hit.n ? hit.n : 1) + 1;
+						hit.last = today;
+						if (docName.length > 0) {
+							hit.doc = docName;
+						}
+					} else {
+						hit = { "w": "" + w, "first": today, "last": today, "n": 1, "doc": docName, "g": "" };
+					}
+					var gl = dictVocabGloss();
+					if (gl.length > 0) {
+						hit.g = gl;
+					}
+					a.unshift(hit);
+					root.dictVocab = a;
+					dictVocabSave(a);
+				}
+				function dictVocabDelete(w) {
+					dictVocabEnsure();
+					var a = [];
+					for (var i = 0; i < root.dictVocab.length; i++) {
+						if (root.dictVocab[i].w !== w) {
+							a.push(root.dictVocab[i]);
+						}
+					}
+					root.dictVocab = a;
+					root.dictVocabStatus = "";
+					dictVocabSave(a);
+				}
+				function dictVocabCsv(v) {
+					var s = "" + (v === undefined || v === null ? "" : v);
+					var q = String.fromCharCode(34);
+					if (s.indexOf(",") >= 0 || s.indexOf(q) >= 0 || s.indexOf(String.fromCharCode(10)) >= 0) {
+						return q + s.split(q).join(q + q) + q;
+					}
+					return s;
+				}
+				function dictVocabExport() {
+					dictVocabEnsure();
+					var nl = String.fromCharCode(10);
+					var out = "word,definition,first_looked_up,last_looked_up,lookups,document" + nl;
+					for (var i = 0; i < root.dictVocab.length; i++) {
+						var e = root.dictVocab[i];
+						out += dictVocabCsv(e.w) + "," + dictVocabCsv(e.g) + "," + dictVocabCsv(e.first) + "," + dictVocabCsv(e.last) + "," + dictVocabCsv(e.n) + "," + dictVocabCsv(e.doc) + nl;
+					}
+					try {
+						var req = new XMLHttpRequest();
+						req.open("PUT", "file:///home/root/vocabulary.csv");
+						req.send(out);
+						root.dictVocabStatus = "Saved " + root.dictVocab.length + " words to /home/root/vocabulary.csv at " + dictVocabNow();
+						dictVocabFlash.restart();
+					} catch (e2) {
+						root.dictVocabStatus = "Export failed";
+					}
+				}
+				function dictVocabMeta(e) {
+					var s = (e.last ? e.last : "");
+					if (e.n && e.n > 1) {
+						s += "  -  " + e.n + " lookups";
+					}
+					if (e.doc && e.doc.length > 0) {
+						s += "  -  " + e.doc;
+					}
+					return s;
+				}
+				function dictOpenVocab() {
+					root.dictVocabLoaded = false;
+					dictVocabEnsure();
+					root.dictVocabStatus = "";
+					root.dictPicker = "";
+					root.dictTab = "vocab";
+				}
+				function dictVocabOpenWord(w) {
+					root.dictVocabSkip = true;
+					dictOpen(w);
+					root.dictVocabSkip = false;
+				}
 				function dictOpen(word) {
 				~&197102514&~ ~&180992&~ = dictStrip(word);
 				~&5972376&~ (~&180992&~.~&7082886407723&~ === 0) {
@@ -689,6 +829,9 @@ AFFECT [[11806562588218124596]]
 				~&6504254477&~.dictShown = ~&6504329801&~;
 				~&197102514&~ wc = dictWordCount(~&6504254477&~.dictRaw);
 				~&197102514&~ found = (dfirst !== "");
+				if (wc < 4 && !root.dictVocabSkip) {
+					dictVocabLog(w);
+				}
 				~&5972376&~ (wc >= 5) {
 					dictOpenTranslate();
 				} ~&6503784146&~ ~&5972376&~ (wc >= 2) {
@@ -739,12 +882,27 @@ AFFECT [[11806562588218124596]]
 						~&6503165774&~ {
 							~&233721384511543&~.~&6504027668&~: ~&7083038346995&~.~&6504027668&~
 							~&233721384511543&~.~&3441383163516681764&~: ~&7083038346995&~.~&3441383163516681764&~
-							~&6504315758&~: ~&6504254477&~.dictTab === "translate" ? "Translator" : (~&6504254477&~.dictTab === "wiki" ? "Encyclopedia" : "Dictionary")
+							~&6504315758&~: ~&6504254477&~.dictTab === "translate" ? "Translator" : (~&6504254477&~.dictTab === "vocab" ? "Vocabulary" : (~&6504254477&~.dictTab === "wiki" ? "Encyclopedia" : "Dictionary"))
 							~&214622605608&~: ~&"233641003890000&~
 							~&6503823200&~.~&7082646817675&~: ~&"2220042106224364465&~
 							~&6503823200&~.~&254543497768871654&~: 40
 							~&6503823200&~.~&6503679370&~: ~&6504329801&~
 						}
+							Text {
+								anchors.right: parent.right
+								anchors.rightMargin: 150
+								anchors.verticalCenter: parent.verticalCenter
+								text: "Vocabulary"
+								color: "#ffffff"
+								font.pixelSize: 26
+								font.bold: root.dictTab === "vocab"
+								opacity: root.dictTab === "vocab" ? 1.0 : 0.6
+								MouseArea {
+									anchors.fill: parent
+									anchors.margins: -24
+									onClicked: root.dictOpenVocab()
+								}
+							}
 						~&6503165774&~ {
 							~&233721384511543&~.~&214640173127&~: ~&7083038346995&~.~&214640173127&~
 							~&233721384511543&~.~&3441383163516681764&~: ~&7083038346995&~.~&3441383163516681764&~
@@ -838,7 +996,7 @@ AFFECT [[11806562588218124596]]
 							~&6503165774&~ {
 								~&214646099849&~: ~&7083038346995&~.~&214646099849&~
 								~&6504315758&~: ~&6504254477&~.dictWord
-								~&233748328658231&~: ~&6504254477&~.dictTab !== "translate"
+								~&233748328658231&~: ~&6504254477&~.dictTab !== "translate" && ~&6504254477&~.dictTab !== "vocab"
 								~&214622605608&~: ~&"233641003890000&~
 								~&6503823200&~.~&254543497768871654&~: 36
 								~&6503823200&~.~&6503679370&~: ~&6504329801&~
@@ -923,6 +1081,121 @@ AFFECT [[11806562588218124596]]
 								}
 							}
 
+							Column {
+								id: vocabBody
+								width: dictCol.width
+								visible: root.dictTab === "vocab"
+								spacing: 12
+
+								Row {
+									width: parent.width
+									spacing: 40
+									height: 60
+									Text {
+										text: root.dictVocab.length + (root.dictVocab.length === 1 ? " word" : " words")
+										color: "#ffffff"
+										font.pixelSize: 30
+										font.bold: true
+									}
+									Rectangle {
+										visible: root.dictVocab.length > 0
+										width: vocabExpText.width + 40
+										height: 54
+										color: dictVocabFlash.running ? "#ffffff" : "transparent"
+										border.width: 2
+										border.color: "#ffffff"
+										Text {
+											id: vocabExpText
+											anchors.centerIn: parent
+											text: dictVocabFlash.running ? "Saved" : "Export CSV"
+											color: dictVocabFlash.running ? "#000000" : "#ffffff"
+											font.pixelSize: 26
+											font.bold: true
+										}
+										MouseArea {
+											anchors.fill: parent
+											anchors.margins: -10
+											onClicked: root.dictVocabExport()
+										}
+									}
+								}
+								Text {
+									visible: root.dictVocabStatus.length > 0
+									width: parent.width
+									text: root.dictVocabStatus
+									color: "#ffffff"
+									font.pixelSize: 26
+									font.bold: true
+									wrapMode: Text.WordWrap
+								}
+								Text {
+									visible: root.dictVocab.length === 0
+									width: parent.width
+									text: "No words yet. Words you look up are saved here."
+									color: "#bdbdbd"
+									font.pixelSize: 26
+									wrapMode: Text.WordWrap
+								}
+								Repeater {
+									model: root.dictVocab
+									delegate: Item {
+										width: vocabBody.width
+										height: vocabRowCol.height + 24
+
+										Column {
+											id: vocabRowCol
+											anchors.left: parent.left
+											anchors.right: vocabDel.left
+											anchors.rightMargin: 24
+											anchors.verticalCenter: parent.verticalCenter
+											spacing: 2
+											Text {
+												width: parent.width
+												text: modelData.w ? modelData.w : ""
+												color: "#ffffff"
+												font.pixelSize: 30
+												font.bold: true
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+											Text {
+												visible: modelData.g ? true : false
+												width: parent.width
+												text: modelData.g ? modelData.g : ""
+												color: "#ffffff"
+												font.pixelSize: 24
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+											Text {
+												width: parent.width
+												text: root.dictVocabMeta(modelData)
+												color: "#bdbdbd"
+												font.pixelSize: 22
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+										}
+										MouseArea {
+											anchors.fill: vocabRowCol
+											onClicked: root.dictVocabOpenWord(modelData.w)
+										}
+										Text {
+											id: vocabDel
+											anchors.right: parent.right
+											anchors.verticalCenter: parent.verticalCenter
+											text: "Delete"
+											color: "#ffffff"
+											font.pixelSize: 24
+											MouseArea {
+												anchors.fill: parent
+												anchors.margins: -16
+												onClicked: root.dictVocabDelete(modelData.w)
+											}
+										}
+									}
+								}
+							}
 							~&7081293658967&~ {
 								~&5972374&~: wikiBody
 								~&214646099849&~: dictCol.~&214646099849&~
@@ -1323,7 +1596,7 @@ AFFECT [[12599552112012170435]]
 					property ~&197102514&~ dlQueue: []
 					property ~&197088788&~ dlPos: 0
 				
-					~&254480451320573660&~.~&495334332051582499&~: { loadConfig(); checkInstalled(); }
+					~&254480451320573660&~.~&495334332051582499&~: { loadConfig(); checkInstalled(); vocabLoad(); }
 
 					~&214604601930&~ {
 						~&5972374&~: dlPollTimer
@@ -1355,6 +1628,85 @@ AFFECT [[12599552112012170435]]
 						~&5972376&~ (_scroll.~&7712892661591613&~ === ~&254550717068498203&~) { ~&7083121450889&~; }
 						~&197102514&~ pb = _keyHelp.~&254538926601637369&~(_scroll, 0, 0).~&180994&~ + _keyHelp.~&7082729686082&~;
 						_scroll.~&7712892661591613&~ = ~&6502909715&~.~&197092719&~(0, _scroll.~&7712892661591613&~ + pb - (_scroll.~&7082729686082&~ - 16));
+					}
+					property var vocab: []
+					property string vocabStatus: ""
+					readonly property string vocabPath: "file:///home/root/.config/dictionary-wiki-translator-vocab.json"
+					Timer {
+						id: _vocabFlash
+						interval: 2500
+						repeat: false
+					}
+					function vocabLoad() {
+						try {
+							var req = new XMLHttpRequest();
+							req.open("GET", vocabPath, false);
+							req.send();
+							var t = req.responseText;
+							var a = (t && t.length > 0) ? JSON.parse(t) : [];
+							_dset.vocab = (a && a.length !== undefined) ? a : [];
+						} catch (e) {
+							_dset.vocab = [];
+						}
+					}
+					function vocabSave() {
+						try {
+							var req = new XMLHttpRequest();
+							req.open("PUT", vocabPath);
+							req.send(JSON.stringify(_dset.vocab));
+						} catch (e) {
+						}
+					}
+					function vocabDelete(w) {
+						var a = [];
+						for (var i = 0; i < _dset.vocab.length; i++) {
+							if (_dset.vocab[i].w !== w) {
+								a.push(_dset.vocab[i]);
+							}
+						}
+						_dset.vocab = a;
+						_dset.vocabStatus = "";
+						vocabSave();
+					}
+					function vocabCsv(v) {
+						var s = "" + (v === undefined || v === null ? "" : v);
+						var q = String.fromCharCode(34);
+						if (s.indexOf(",") >= 0 || s.indexOf(q) >= 0 || s.indexOf(String.fromCharCode(10)) >= 0) {
+							return q + s.split(q).join(q + q) + q;
+						}
+						return s;
+					}
+					function vocabNow() {
+						var d = new Date();
+						function p(n) { return (n < 10 ? "0" : "") + n; }
+						return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+					}
+					function vocabExport() {
+						var nl = String.fromCharCode(10);
+						var out = "word,definition,first_looked_up,last_looked_up,lookups,document" + nl;
+						for (var i = 0; i < _dset.vocab.length; i++) {
+							var e = _dset.vocab[i];
+							out += vocabCsv(e.w) + "," + vocabCsv(e.g) + "," + vocabCsv(e.first) + "," + vocabCsv(e.last) + "," + vocabCsv(e.n) + "," + vocabCsv(e.doc) + nl;
+						}
+						try {
+							var req = new XMLHttpRequest();
+							req.open("PUT", "file:///home/root/vocabulary.csv");
+							req.send(out);
+							_dset.vocabStatus = "Saved " + _dset.vocab.length + " words to /home/root/vocabulary.csv at " + vocabNow();
+							_vocabFlash.restart();
+						} catch (e2) {
+							_dset.vocabStatus = "Export failed";
+						}
+					}
+					function vocabMeta(e) {
+						var s = (e.last ? e.last : "");
+						if (e.n && e.n > 1) {
+							s += "  -  " + e.n + " lookups";
+						}
+						if (e.doc && e.doc.length > 0) {
+							s += "  -  " + e.doc;
+						}
+						return s;
 					}
 					function loadConfig() {
 						~&197102514&~ req = new XMLHttpRequest();
@@ -1751,6 +2103,98 @@ AFFECT [[12599552112012170435]]
 								~&214622605608&~: ~&"233638824537804&~
 								~&6503823200&~.~&254543497768871654&~: 24
 								~&7713748390489352&~: ~&6503165774&~.~&7712381377343359&~
+							}
+							~&425121728314878811&~.~&214599571833&~ {
+								Layout.fillWidth: true
+								Layout.topMargin: ~&425121728314878811&~.~&7082020628281&~.~&7713442318223278&~.~&233744706647566&~.~&233748750575870&~
+								label: qsTr("Vocabulary")
+							}
+							RowLayout {
+								Layout.fillWidth: true
+								spacing: ~&425121728314878811&~.~&7082020628281&~.~&233744706647566&~.~&7082925185962&~
+								~&425121728314878811&~.~&7081261925573&~ {
+									type: _vocabFlash.running ? ~&254477762679831355&~.~&7081261925573&~.secondary : ~&254477762679831355&~.~&7081261925573&~.~&233740920352621&~
+									text: _vocabFlash.running ? qsTr("Saved") : qsTr("Export CSV")
+									enabled: _dset.vocab.length > 0
+									onClicked: _dset.vocabExport()
+									Layout.preferredHeight: _dset._ctlH
+									Layout.preferredWidth: (_dcol.width - 24) / 3
+								}
+								~&425121728314878811&~.~&214594815081&~ {
+									Layout.fillWidth: true
+									text: _dset.vocabStatus.length > 0 ? _dset.vocabStatus : (_dset.vocab.length === 0 ? "No words yet. Words you look up are saved here." : (_dset.vocab.length + (_dset.vocab.length === 1 ? " word" : " words")))
+									font.bold: false
+									wrapMode: Text.WordWrap
+								}
+							}
+							Column {
+								Layout.fillWidth: true
+								spacing: 0
+								Repeater {
+									model: _dset.vocab
+									delegate: Item {
+										width: parent ? parent.width : 0
+										height: _vrow.height + 28
+										Column {
+											id: _vrow
+											anchors.left: parent.left
+											anchors.right: _vdel.left
+											anchors.rightMargin: 24
+											anchors.verticalCenter: parent.verticalCenter
+											spacing: 3
+											Text {
+												width: parent.width
+												text: modelData.w ? modelData.w : ""
+												color: "#000000"
+												font.pixelSize: 30
+												font.bold: true
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+											Text {
+												visible: modelData.g ? true : false
+												width: parent.width
+												text: modelData.g ? modelData.g : ""
+												color: "#000000"
+												font.pixelSize: 24
+												wrapMode: Text.WordWrap
+												maximumLineCount: 3
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+											Text {
+												width: parent.width
+												text: _dset.vocabMeta(modelData)
+												color: "#000000"
+												opacity: 0.6
+												font.pixelSize: 20
+												elide: Text.ElideRight
+												textFormat: Text.PlainText
+											}
+										}
+										Text {
+											id: _vdel
+											anchors.right: parent.right
+											anchors.verticalCenter: parent.verticalCenter
+											text: "Delete"
+											color: "#000000"
+											font.pixelSize: 24
+											font.underline: true
+											MouseArea {
+												anchors.fill: parent
+												anchors.margins: -16
+												onClicked: _dset.vocabDelete(modelData.w)
+											}
+										}
+										Rectangle {
+											anchors.left: parent.left
+											anchors.right: parent.right
+											anchors.bottom: parent.bottom
+											height: 1
+											color: "#000000"
+										}
+									}
+								}
 							}
 						}
 					}
